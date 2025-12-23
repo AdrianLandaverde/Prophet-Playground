@@ -219,9 +219,9 @@ app.layout = dbc.Container([
                         ),
                         dbc.Tab(
                             html.Div([
-                                html.P("Advanced options coming soon", className="text-muted text-center mt-4")
+                                html.P("Outliers options coming soon", className="text-muted text-center mt-4")
                             ]),
-                            label="Advanced",
+                            label="Outliers",
                             tab_id="tab-4"
                         ),
                         dbc.Tab(
