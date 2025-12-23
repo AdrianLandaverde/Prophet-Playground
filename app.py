@@ -55,14 +55,64 @@ app.layout = dbc.Container([
     dbc.Row([
         dbc.Col([
             dbc.Card([
-                dbc.CardHeader(html.H5("Configuration Parameters", className="mb-0")),
+                dbc.CardHeader(html.H5("Settings", className="mb-0")),
                 dbc.CardBody([
                     dbc.Tabs([
                         dbc.Tab(
                             html.Div([
-                                html.P("Configuration options coming soon", className="text-muted text-center mt-4")
+                                ##Add the following: File loader, date picker (end date), date column selector, value column selector, country selector
+                                html.Div([
+                                    dbc.Label("Upload Data File"),
+                                    dcc.Upload(
+                                        id='upload-data',
+                                        children=html.Div([
+                                            'Drag and Drop or ',
+                                            html.A('Select Files')
+                                        ]),
+                                        style={
+                                            'width': '100%',
+                                            'height': '60px',
+                                            'lineHeight': '60px',
+                                            'borderWidth': '1px',
+                                            'borderStyle': 'dashed',
+                                            'borderRadius': '5px',
+                                            'textAlign': 'center',
+                                            'margin-bottom': '10px'
+                                        },
+                                        multiple=False
+                                    ),
+                                    dbc.Label("Select Date Column"),
+                                    dcc.Dropdown(
+                                        id='date-column-dropdown',
+                                        options=[],
+                                        placeholder="Select date column",
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Select Value Column"),
+                                    dcc.Dropdown(
+                                        id='value-column-dropdown',
+                                        options=[],
+                                        placeholder="Select value column",
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Select End Date"),
+                                    dcc.DatePickerSingle(
+                                        id='end-date-picker',
+                                        date=None,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    #add line break
+                                    html.Br(),
+                                    dbc.Label("Select Country"),
+                                    dcc.Dropdown(
+                                        id='country-dropdown',
+                                        options=[],
+                                        placeholder="Select country",
+                                        style={'margin-bottom': '10px'}
+                                    )
+                                ])
                             ]),
-                            label="General Settings",
+                            label="Data Settings",
                             tab_id="tab-1"
                         ),
                         dbc.Tab(
