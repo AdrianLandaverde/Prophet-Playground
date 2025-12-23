@@ -14,6 +14,137 @@ app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
 # Global variable to store the uploaded dataframe
 df_data = None
 
+# Custom CSS styling for professional minimalist design
+app.index_string = '''
+<!DOCTYPE html>
+<html>
+    <head>
+        {%metas%}
+        <title>{%title%}</title>
+        {%favicon%}
+        {%css%}
+        <style>
+            :root {
+                --primary-dark: #242d51;
+                --primary-accent: #601b4d;
+                --gradient: linear-gradient(135deg, #242d51 0%, #601b4d 100%);
+            }
+            body {
+                background: #f8f9fa;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            .main-header {
+                background: var(--gradient);
+                color: white;
+                padding: 2rem 0;
+                margin: -1rem -1rem 2rem -1rem;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+            .main-header h1 {
+                margin: 0;
+                font-weight: 300;
+                letter-spacing: 1px;
+            }
+            .card {
+                border: none;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                border-radius: 8px;
+                transition: box-shadow 0.3s ease;
+            }
+            .card:hover {
+                box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            }
+            .card-header {
+                background: white;
+                border-bottom: 2px solid var(--primary-dark);
+                font-weight: 500;
+                padding: 1rem 1.25rem;
+            }
+            .nav-tabs .nav-link {
+                color: #666;
+                border: none;
+                padding: 0.75rem 1.5rem;
+                transition: all 0.3s ease;
+            }
+            .nav-tabs .nav-link:hover {
+                color: var(--primary-accent);
+                background: #f8f9fa;
+            }
+            .nav-tabs .nav-link.active {
+                color: white;
+                background: var(--gradient);
+                border-radius: 4px 4px 0 0;
+            }
+            .upload-area {
+                background: white;
+                border: 2px dashed #dee2e6;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+            .upload-area:hover {
+                border-color: var(--primary-accent);
+                background: #f8f9fa;
+            }
+            .btn-primary {
+                background: var(--gradient);
+                border: none;
+                padding: 0.75rem 2rem;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                border-radius: 6px;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 12px rgba(96, 27, 77, 0.3);
+            }
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(96, 27, 77, 0.4);
+            }
+            .form-label {
+                font-weight: 500;
+                color: var(--primary-dark);
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+            .Select-control, .form-control {
+                border-radius: 6px;
+                border-color: #dee2e6;
+                transition: border-color 0.3s ease;
+            }
+            .Select-control:focus, .form-control:focus {
+                border-color: var(--primary-accent);
+                box-shadow: 0 0 0 0.2rem rgba(96, 27, 77, 0.15);
+            }
+            .alert {
+                border-radius: 6px;
+                border: none;
+            }
+            .footer-text {
+                color: #6c757d;
+                font-size: 0.85rem;
+            }
+            .custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+                background-color: var(--primary-accent);
+                border-color: var(--primary-accent);
+            }
+            .graph-container {
+                background: white;
+                border-radius: 8px;
+                padding: 1rem;
+            }
+        </style>
+    </head>
+    <body>
+        {%app_entry%}
+        <footer>
+            {%config%}
+            {%scripts%}
+            {%renderer%}
+        </footer>
+    </body>
+</html>
+'''
+
 # Dummy data for graphs
 def create_dummy_line_chart():
     fig = go.Figure()
@@ -51,12 +182,12 @@ def create_dummy_bar_chart():
 # Create the layout
 app.layout = dbc.Container([
     # Header
-    dbc.Row([
-        dbc.Col([
-            html.H1("Analytics Dashboard", className="text-center mb-4 mt-4"),
-            html.Hr()
+    html.Div([
+        dbc.Container([
+            html.H1("Prophet Forecast Dashboard", className="text-center"),
+            html.P("Advanced Time Series Forecasting", className="text-center mb-0", style={'opacity': '0.9', 'font-size': '1.1rem'})
         ])
-    ]),
+    ], className="main-header"),
     
     # Tabs for input parameters
     dbc.Row([
@@ -69,42 +200,40 @@ app.layout = dbc.Container([
                             html.Div([
                                 ##Add the following: File loader, date picker (end date), date column selector, value column selector, country selector
                                 html.Div([
-                                    dbc.Label("Upload Data File"),
+                                    dbc.Label("Upload Data File", className="form-label"),
                                     dcc.Upload(
                                         id='upload-data',
                                         children=html.Div([
-                                            'Drag and Drop or ',
-                                            html.A('Select Files')
+                                            html.Div([
+                                                html.I(className="fas fa-cloud-upload-alt", style={'fontSize': '2rem', 'marginBottom': '0.5rem', 'color': '#601b4d'}),
+                                                html.Div('Drag and Drop or Click to Select CSV File', style={'fontSize': '0.95rem', 'color': '#666'})
+                                            ], style={'display': 'flex', 'flexDirection': 'column', 'alignItems': 'center'})
                                         ]),
+                                        className='upload-area',
                                         style={
                                             'width': '100%',
-                                            'height': '60px',
-                                            'lineHeight': '60px',
-                                            'borderWidth': '1px',
-                                            'borderStyle': 'dashed',
-                                            'borderRadius': '5px',
-                                            'textAlign': 'center',
-                                            'margin-bottom': '10px'
+                                            'padding': '2rem',
+                                            'marginBottom': '1rem'
                                         },
                                         multiple=False,
                                         accept='.csv'
                                     ),
-                                    html.Div(id='upload-feedback', style={'margin-bottom': '10px'}),
-                                    dbc.Label("Select Date Column"),
+                                    html.Div(id='upload-feedback', style={'marginBottom': '1rem'}),
+                                    dbc.Label("Date Column", className="form-label"),
                                     dcc.Dropdown(
                                         id='date-column-dropdown',
                                         options=[],
                                         placeholder="Select date column",
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Select Value Column"),
+                                    dbc.Label("Value Column", className="form-label"),
                                     dcc.Dropdown(
                                         id='value-column-dropdown',
                                         options=[],
                                         placeholder="Select value column",
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Select Date Frequency"),
+                                    dbc.Label("Forecast Frequency", className="form-label"),
                                     dcc.Dropdown(
                                         id='date-frequency-dropdown',
                                         options=[
@@ -113,24 +242,24 @@ app.layout = dbc.Container([
                                             {'label': 'Monthly', 'value': 'MS'},
                                             {'label': 'Quarterly', 'value': 'Q'}
                                         ],
-                                        placeholder="Select date frequency",
-                                        style={'margin-bottom': '10px'}
+                                        placeholder="Select frequency",
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Number of Periods to Forecast"),
+                                    dbc.Label("Forecast Periods", className="form-label"),
                                     dbc.Input(
                                         id='periods-input',
                                         type='number',
                                         min=1,
                                         step=1,
                                         value=30,
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Select Country"),
+                                    dbc.Label("Country (Optional)", className="form-label"),
                                     dcc.Dropdown(
                                         id='country-dropdown',
                                         options=[],
-                                        placeholder="Select country",
-                                        style={'margin-bottom': '10px'}
+                                        placeholder="Select country for holidays",
+                                        style={'marginBottom': '1rem'}
                                     )
                                 ])
                             ]),
@@ -140,34 +269,34 @@ app.layout = dbc.Container([
                         dbc.Tab(
                             html.Div([
                                 html.Div([
-                                    dbc.Label("Changepoint Prior Scale"),
+                                    dbc.Label("Changepoint Prior Scale", className="form-label"),
                                     dbc.Input(
                                         id='changepoint-prior-scale',
                                         type='number',
                                         value=0.05,
                                         min=0,
                                         step=0.01,
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Seasonality Prior Scale"),
+                                    dbc.Label("Seasonality Prior Scale", className="form-label"),
                                     dbc.Input(
                                         id='seasonality-prior-scale',
                                         type='number',
                                         value=10.0,
                                         min=0,
                                         step=0.1,
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Holidays Prior Scale"),
+                                    dbc.Label("Holidays Prior Scale", className="form-label"),
                                     dbc.Input(
                                         id='holidays-prior-scale',
                                         type='number',
                                         value=10.0,
                                         min=0,
                                         step=0.1,
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Seasonality Mode"),
+                                    dbc.Label("Seasonality Mode", className="form-label"),
                                     dcc.Dropdown(
                                         id='seasonality-mode-dropdown',
                                         options=[
@@ -175,7 +304,7 @@ app.layout = dbc.Container([
                                             {'label': 'Multiplicative', 'value': 'multiplicative'}
                                         ],
                                         value='additive',
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1rem'}
                                     )
                                 ])
                             ]),
@@ -183,10 +312,9 @@ app.layout = dbc.Container([
                             tab_id="tab-2"
                         ),
                         dbc.Tab(
-                            #Add advanced parameters: changepoint range (number between 0 and 1), growth (dropdown: linear, logistic, flat), weekly seasonality (toggle), yearly seasonality (toggle), daily seasonality (toggle)
                             html.Div([
                                 html.Div([
-                                    dbc.Label("Changepoint Range"),
+                                    dbc.Label("Changepoint Range", className="form-label"),
                                     dbc.Input(
                                         id='changepoint-range',
                                         type='number',
@@ -194,9 +322,9 @@ app.layout = dbc.Container([
                                         min=0,
                                         max=1,
                                         step=0.01,
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.25rem'}
                                     ),
-                                    dbc.Label("Growth"),
+                                    dbc.Label("Growth Model", className="form-label"),
                                     dcc.Dropdown(
                                         id='growth-dropdown',
                                         options=[
@@ -205,35 +333,38 @@ app.layout = dbc.Container([
                                             {'label': 'Flat', 'value': 'flat'}
                                         ],
                                         value='linear',
-                                        style={'margin-bottom': '10px'}
+                                        style={'marginBottom': '1.5rem'}
                                     ),
-                                    dbc.Checklist(
-                                        options=[
-                                            {"label": "Enable Yearly Seasonality", "value": 1},
-                                        ],
-                                        value=[1],
-                                        id="yearly-seasonality-checklist",
-                                        switch=True,
-                                        style={'margin-bottom': '10px'}
-                                    ),
-                                    dbc.Checklist(
-                                        options=[
-                                            {"label": "Enable Weekly Seasonality", "value": 1},
-                                        ],
-                                        value=[],
-                                        id="weekly-seasonality-checklist",
-                                        switch=True,
-                                        style={'margin-bottom': '10px'}
-                                    ),
-                                    dbc.Checklist(
-                                        options=[
-                                            {"label": "Enable Daily Seasonality", "value": 1},
-                                        ],
-                                        value=[],
-                                        id="daily-seasonality-checklist",
-                                        switch=True,
-                                        style={'margin-bottom': '10px'}
-                                    )
+                                    html.Div([
+                                        dbc.Label("Seasonality Options", className="form-label"),
+                                        dbc.Checklist(
+                                            options=[
+                                                {"label": "Yearly Seasonality", "value": 1},
+                                            ],
+                                            value=[1],
+                                            id="yearly-seasonality-checklist",
+                                            switch=True,
+                                            style={'marginBottom': '0.75rem'}
+                                        ),
+                                        dbc.Checklist(
+                                            options=[
+                                                {"label": "Weekly Seasonality", "value": 1},
+                                            ],
+                                            value=[],
+                                            id="weekly-seasonality-checklist",
+                                            switch=True,
+                                            style={'marginBottom': '0.75rem'}
+                                        ),
+                                        dbc.Checklist(
+                                            options=[
+                                                {"label": "Daily Seasonality", "value": 1},
+                                            ],
+                                            value=[],
+                                            id="daily-seasonality-checklist",
+                                            switch=True,
+                                            style={'marginBottom': '0.75rem'}
+                                        )
+                                    ])
                                 ])
                             ]),
                             label="Advanced Parameters",
@@ -241,14 +372,22 @@ app.layout = dbc.Container([
                         ),
                         dbc.Tab(
                             html.Div([
-                                html.P("Outliers options coming soon", className="text-muted text-center mt-4")
+                                html.Div([
+                                    html.I(className="fas fa-chart-line", style={'fontSize': '3rem', 'color': '#dee2e6', 'marginBottom': '1rem'}),
+                                    html.P("Outlier detection and handling options", className="text-muted mb-1"),
+                                    html.P("Coming soon", style={'fontSize': '0.85rem', 'color': '#adb5bd'})
+                                ], className="text-center", style={'padding': '3rem 0'})
                             ]),
                             label="Outliers",
                             tab_id="tab-4"
                         ),
                         dbc.Tab(
                             html.Div([
-                                html.P("Export settings coming soon", className="text-muted text-center mt-4")
+                                html.Div([
+                                    html.I(className="fas fa-download", style={'fontSize': '3rem', 'color': '#dee2e6', 'marginBottom': '1rem'}),
+                                    html.P("Export forecast results and visualizations", className="text-muted mb-1"),
+                                    html.P("Coming soon", style={'fontSize': '0.85rem', 'color': '#adb5bd'})
+                                ], className="text-center", style={'padding': '3rem 0'})
                             ]),
                             label="Export",
                             tab_id="tab-5"
@@ -263,51 +402,65 @@ app.layout = dbc.Container([
     dbc.Row([
         dbc.Col([
             dbc.Button(
-                "Calculate",
+                [html.I(className="fas fa-calculator", style={'marginRight': '0.5rem'}), "Generate Forecast"],
                 id="calculate-button",
                 color="primary",
                 size="lg",
-                className="w-100 mb-4"
+                className="w-100",
+                style={'marginBottom': '2rem'}
             )
-        ], width=12, lg=6, className="mx-auto")
+        ], width=12, lg=8, xl=6, className="mx-auto")
     ]),
     
     # Results Section with Graphs
     dbc.Row([
         dbc.Col([
             dbc.Card([
-                dbc.CardHeader(html.H5("Results", className="mb-0")),
+                dbc.CardHeader(
+                    html.Div([
+                        html.I(className="fas fa-chart-area", style={'marginRight': '0.75rem', 'color': '#601b4d'}),
+                        html.Span("Forecast Results", style={'fontSize': '1.1rem', 'fontWeight': '500'})
+                    ])
+                ),
                 dbc.CardBody([
                     dbc.Row([
                         # Main Graph (width 8)
                         dbc.Col([
                             dcc.Loading(
                                 id="loading-main",
-                                type="default",
+                                type="circle",
+                                color="#601b4d",
                                 children=[
-                                    dcc.Graph(
-                                        id='main-graph',
-                                        figure={}
-                                    )
+                                    html.Div([
+                                        dcc.Graph(
+                                            id='main-graph',
+                                            figure={},
+                                            config={'displayModeBar': True, 'displaylogo': False}
+                                        )
+                                    ], className="graph-container")
                                 ]
                             )
-                        ], width=12, lg=8),
+                        ], width=12, lg=8, className="mb-3 mb-lg-0"),
                         
                         # Secondary Graph (width 4)
                         dbc.Col([
                             dcc.Loading(
                                 id="loading-secondary",
-                                type="default",
+                                type="circle",
+                                color="#601b4d",
                                 children=[
-                                    dcc.Graph(
-                                        id='secondary-graph',
-                                        figure={}
-                                    )
+                                    html.Div([
+                                        dcc.Graph(
+                                            id='secondary-graph',
+                                            figure={},
+                                            config={'displayModeBar': True, 'displaylogo': False}
+                                        )
+                                    ], className="graph-container")
                                 ]
                             )
                         ], width=12, lg=4)
                     ])
-                ])
+                ], style={'padding': '1.5rem'})
             ])
         ])
     ]),
@@ -315,11 +468,12 @@ app.layout = dbc.Container([
     # Footer
     dbc.Row([
         dbc.Col([
-            html.Hr(className="mt-4"),
-            html.P("Dashboard v1.0", className="text-center text-muted mb-4")
+            html.Hr(style={'marginTop': '3rem', 'marginBottom': '1.5rem', 'opacity': '0.3'}),
+            html.P("Prophet Forecast Dashboard v1.0 | Built with Dash & Prophet", 
+                   className="text-center footer-text mb-4")
         ])
     ])
-], fluid=True, className="px-4")
+], fluid=True, style={'padding': '0 2rem 2rem 2rem', 'maxWidth': '1400px', 'margin': '0 auto'})
 
 # Callback to handle file upload and update dropdowns
 @app.callback(
