@@ -95,14 +95,27 @@ app.layout = dbc.Container([
                                         placeholder="Select value column",
                                         style={'margin-bottom': '10px'}
                                     ),
-                                    dbc.Label("Select End Date"),
-                                    dcc.DatePickerSingle(
-                                        id='end-date-picker',
-                                        date=None,
+                                    dbc.Label("Select Date Frequency"),
+                                    dcc.Dropdown(
+                                        id='date-frequency-dropdown',
+                                        options=[
+                                            {'label': 'Daily', 'value': 'D'},
+                                            {'label': 'Weekly', 'value': 'W'},
+                                            {'label': 'Monthly', 'value': 'MS'},
+                                            {'label': 'Quarterly', 'value': 'Q'}
+                                        ],
+                                        placeholder="Select date frequency",
                                         style={'margin-bottom': '10px'}
                                     ),
-                                    #add line break
-                                    html.Br(),
+                                    dbc.Label("Number of Periods to Forecast"),
+                                    dbc.Input(
+                                        id='periods-input',
+                                        type='number',
+                                        min=1,
+                                        step=1,
+                                        value=30,
+                                        style={'margin-bottom': '10px'}
+                                    ),
                                     dbc.Label("Select Country"),
                                     dcc.Dropdown(
                                         id='country-dropdown',
