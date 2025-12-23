@@ -24,6 +24,8 @@ def clean_data(df, date_column, value_column):
     # Convert value column to numeric
     df['y'] = pd.to_numeric(df['y'], errors='coerce')
     
+    df= df[['ds', 'y']].dropna()
+    
     #Group by date and sum values, handling NaNs
     df= df.groupby('ds', as_index=False)['y'].sum(min_count=1)
 
