@@ -1,0 +1,164 @@
+import dash
+from dash import dcc, html, Input, Output
+import dash_bootstrap_components as dbc
+import plotly.graph_objects as go
+import plotly.express as px
+
+# Initialize the Dash app with a Bootstrap theme
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+
+# Dummy data for graphs
+def create_dummy_line_chart():
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=[1, 2, 3, 4, 5],
+        y=[10, 15, 13, 17, 20],
+        mode='lines+markers',
+        name='Forecast'
+    ))
+    fig.update_layout(
+        title="Time Series Forecast",
+        xaxis_title="Time Period",
+        yaxis_title="Value",
+        template="plotly_white",
+        height=400
+    )
+    return fig
+
+def create_dummy_bar_chart():
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        x=['Q1', 'Q2', 'Q3', 'Q4'],
+        y=[25, 30, 28, 35],
+        marker_color='indianred'
+    ))
+    fig.update_layout(
+        title="Summary Metrics",
+        xaxis_title="Quarter",
+        yaxis_title="Value",
+        template="plotly_white",
+        height=400
+    )
+    return fig
+
+# Create the layout
+app.layout = dbc.Container([
+    # Header
+    dbc.Row([
+        dbc.Col([
+            html.H1("Analytics Dashboard", className="text-center mb-4 mt-4"),
+            html.Hr()
+        ])
+    ]),
+    
+    # Tabs for input parameters
+    dbc.Row([
+        dbc.Col([
+            dbc.Card([
+                dbc.CardHeader(html.H5("Configuration Parameters", className="mb-0")),
+                dbc.CardBody([
+                    dbc.Tabs([
+                        dbc.Tab(
+                            html.Div([
+                                html.P("Configuration options coming soon", className="text-muted text-center mt-4")
+                            ]),
+                            label="General Settings",
+                            tab_id="tab-1"
+                        ),
+                        dbc.Tab(
+                            html.Div([
+                                html.P("Data source settings coming soon", className="text-muted text-center mt-4")
+                            ]),
+                            label="Data Source",
+                            tab_id="tab-2"
+                        ),
+                        dbc.Tab(
+                            html.Div([
+                                html.P("Model parameters coming soon", className="text-muted text-center mt-4")
+                            ]),
+                            label="Model Parameters",
+                            tab_id="tab-3"
+                        ),
+                        dbc.Tab(
+                            html.Div([
+                                html.P("Advanced options coming soon", className="text-muted text-center mt-4")
+                            ]),
+                            label="Advanced",
+                            tab_id="tab-4"
+                        ),
+                        dbc.Tab(
+                            html.Div([
+                                html.P("Export settings coming soon", className="text-muted text-center mt-4")
+                            ]),
+                            label="Export",
+                            tab_id="tab-5"
+                        ),
+                    ], id="tabs", active_tab="tab-1")
+                ])
+            ], className="mb-4")
+        ])
+    ]),
+    
+    # Calculate Button
+    dbc.Row([
+        dbc.Col([
+            dbc.Button(
+                "Calculate",
+                id="calculate-button",
+                color="primary",
+                size="lg",
+                className="w-100 mb-4"
+            )
+        ], width=12, lg=6, className="mx-auto")
+    ]),
+    
+    # Results Section with Graphs
+    dbc.Row([
+        dbc.Col([
+            dbc.Card([
+                dbc.CardHeader(html.H5("Results", className="mb-0")),
+                dbc.CardBody([
+                    dbc.Row([
+                        # Main Graph (width 8)
+                        dbc.Col([
+                            dcc.Graph(
+                                id='main-graph',
+                                figure=create_dummy_line_chart()
+                            )
+                        ], width=12, lg=8),
+                        
+                        # Secondary Graph (width 4)
+                        dbc.Col([
+                            dcc.Graph(
+                                id='secondary-graph',
+                                figure=create_dummy_bar_chart()
+                            )
+                        ], width=12, lg=4)
+                    ])
+                ])
+            ])
+        ])
+    ]),
+    
+    # Footer
+    dbc.Row([
+        dbc.Col([
+            html.Hr(className="mt-4"),
+            html.P("Dashboard v1.0", className="text-center text-muted mb-4")
+        ])
+    ])
+], fluid=True, className="px-4")
+
+# Dummy callback (not functional yet)
+@app.callback(
+    Output('main-graph', 'figure'),
+    Output('secondary-graph', 'figure'),
+    Input('calculate-button', 'n_clicks'),
+    prevent_initial_call=True
+)
+def update_graphs(n_clicks):
+    # This will be implemented later
+    return create_dummy_line_chart(), create_dummy_bar_chart()
+
+if __name__ == '__main__':
+    app.run(debug=True)
