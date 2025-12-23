@@ -161,10 +161,60 @@ app.layout = dbc.Container([
                             tab_id="tab-2"
                         ),
                         dbc.Tab(
+                            #Add advanced parameters: changepoint range (number between 0 and 1), growth (dropdown: linear, logistic, flat), weekly seasonality (toggle), yearly seasonality (toggle), daily seasonality (toggle)
                             html.Div([
-                                html.P("Model parameters coming soon", className="text-muted text-center mt-4")
+                                html.Div([
+                                    dbc.Label("Changepoint Range"),
+                                    dbc.Input(
+                                        id='changepoint-range',
+                                        type='number',
+                                        value=0.8,
+                                        min=0,
+                                        max=1,
+                                        step=0.01,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Growth"),
+                                    dcc.Dropdown(
+                                        id='growth-dropdown',
+                                        options=[
+                                            {'label': 'Linear', 'value': 'linear'},
+                                            {'label': 'Logistic', 'value': 'logistic'},
+                                            {'label': 'Flat', 'value': 'flat'}
+                                        ],
+                                        value='linear',
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Checklist(
+                                        options=[
+                                            {"label": "Enable Yearly Seasonality", "value": 1},
+                                        ],
+                                        value=[1],
+                                        id="yearly-seasonality-checklist",
+                                        switch=True,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Checklist(
+                                        options=[
+                                            {"label": "Enable Weekly Seasonality", "value": 1},
+                                        ],
+                                        value=[],
+                                        id="weekly-seasonality-checklist",
+                                        switch=True,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Checklist(
+                                        options=[
+                                            {"label": "Enable Daily Seasonality", "value": 1},
+                                        ],
+                                        value=[],
+                                        id="daily-seasonality-checklist",
+                                        switch=True,
+                                        style={'margin-bottom': '10px'}
+                                    )
+                                ])
                             ]),
-                            label="Model Parameters",
+                            label="Advanced Parameters",
                             tab_id="tab-3"
                         ),
                         dbc.Tab(
