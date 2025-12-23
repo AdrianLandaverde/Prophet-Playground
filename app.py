@@ -281,17 +281,29 @@ app.layout = dbc.Container([
                     dbc.Row([
                         # Main Graph (width 8)
                         dbc.Col([
-                            dcc.Graph(
-                                id='main-graph',
-                                figure=create_dummy_line_chart()
+                            dcc.Loading(
+                                id="loading-main",
+                                type="default",
+                                children=[
+                                    dcc.Graph(
+                                        id='main-graph',
+                                        figure={}
+                                    )
+                                ]
                             )
                         ], width=12, lg=8),
                         
                         # Secondary Graph (width 4)
                         dbc.Col([
-                            dcc.Graph(
-                                id='secondary-graph',
-                                figure=create_dummy_bar_chart()
+                            dcc.Loading(
+                                id="loading-secondary",
+                                type="default",
+                                children=[
+                                    dcc.Graph(
+                                        id='secondary-graph',
+                                        figure={}
+                                    )
+                                ]
                             )
                         ], width=12, lg=4)
                     ])
@@ -383,7 +395,7 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
     global df_data
     
     if df_data is None or date_col is None or value_col is None:
-        return create_dummy_line_chart(), create_dummy_bar_chart()
+        return {}, {}
     
     # Clean the data
     df_clean = clean_data(df_data, date_col, value_col)
