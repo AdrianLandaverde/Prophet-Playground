@@ -117,9 +117,47 @@ app.layout = dbc.Container([
                         ),
                         dbc.Tab(
                             html.Div([
-                                html.P("Data source settings coming soon", className="text-muted text-center mt-4")
+                                html.Div([
+                                    dbc.Label("Changepoint Prior Scale"),
+                                    dbc.Input(
+                                        id='changepoint-prior-scale',
+                                        type='number',
+                                        value=0.05,
+                                        min=0,
+                                        step=0.01,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Seasonality Prior Scale"),
+                                    dbc.Input(
+                                        id='seasonality-prior-scale',
+                                        type='number',
+                                        value=10.0,
+                                        min=0,
+                                        step=0.1,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Holidays Prior Scale"),
+                                    dbc.Input(
+                                        id='holidays-prior-scale',
+                                        type='number',
+                                        value=10.0,
+                                        min=0,
+                                        step=0.1,
+                                        style={'margin-bottom': '10px'}
+                                    ),
+                                    dbc.Label("Seasonality Mode"),
+                                    dcc.Dropdown(
+                                        id='seasonality-mode-dropdown',
+                                        options=[
+                                            {'label': 'Additive', 'value': 'additive'},
+                                            {'label': 'Multiplicative', 'value': 'multiplicative'}
+                                        ],
+                                        value='additive',
+                                        style={'margin-bottom': '10px'}
+                                    )
+                                ])
                             ]),
-                            label="Data Source",
+                            label="Basic Parameters",
                             tab_id="tab-2"
                         ),
                         dbc.Tab(
