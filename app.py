@@ -1,11 +1,18 @@
 import dash
-from dash import dcc, html, Input, Output
+from dash import dcc, html, Input, Output, State
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
 import plotly.express as px
+from utils import plot_prophet_forecast, plot_prophet_components, clean_data, create_prophet_model, make_forecast
+import pandas as pd
+import base64
+import io
 
 # Initialize the Dash app with a Bootstrap theme
 app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+
+# Global variable to store the uploaded dataframe
+df_data = None
 
 # Dummy data for graphs
 def create_dummy_line_chart():
@@ -79,8 +86,10 @@ app.layout = dbc.Container([
                                             'textAlign': 'center',
                                             'margin-bottom': '10px'
                                         },
-                                        multiple=False
+                                        multiple=False,
+                                        accept='.csv'
                                     ),
+                                    html.Div(id='upload-feedback', style={'margin-bottom': '10px'}),
                                     dbc.Label("Select Date Column"),
                                     dcc.Dropdown(
                                         id='date-column-dropdown',
@@ -299,6 +308,52 @@ app.layout = dbc.Container([
         ])
     ])
 ], fluid=True, className="px-4")
+
+# Callback to handle file upload and update dropdowns
+@app.callback(
+    Output('upload-feedback', 'children'),
+    Output('date-column-dropdown', 'options'),
+    Output('value-column-dropdown', 'options'),
+    Input('upload-data', 'contents'),
+    State('upload-data', 'filename'),
+    prevent_initial_call=True
+)
+def update_output(contents, filename):
+    global df_data
+    
+    if contents is None:
+        return '', [], []
+    
+    try:
+        # Parse the uploaded file
+        content_type, content_string = contents.split(',')
+        decoded = base64.b64decode(content_string)
+        
+        # Check if file is CSV
+        if not filename.endswith('.csv'):
+            return dbc.Alert("Error: Please upload a CSV file only.", color="danger"), [], []
+        
+        # Read the CSV file
+        df_data = pd.read_csv(io.StringIO(decoded.decode('utf-8')))
+        
+        # Get column names for dropdowns
+        column_options = [{'label': col, 'value': col} for col in df_data.columns]
+        
+        # Success feedback
+        feedback = dbc.Alert(
+            f"Success! File '{filename}' uploaded successfully. {len(df_data)} rows and {len(df_data.columns)} columns loaded.",
+            color="success"
+        )
+        
+        return feedback, column_options, column_options
+        
+    except Exception as e:
+        # Error feedback
+        error_msg = dbc.Alert(
+            f"Error processing file: {str(e)}",
+            color="danger"
+        )
+        return error_msg, [], []
 
 # Dummy callback (not functional yet)
 @app.callback(
