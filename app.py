@@ -354,17 +354,64 @@ def update_output(contents, filename):
             color="danger"
         )
         return error_msg, [], []
-
-# Dummy callback (not functional yet)
+    
+#Callback button that receives all the inputs and outputs the graphs
 @app.callback(
     Output('main-graph', 'figure'),
     Output('secondary-graph', 'figure'),
     Input('calculate-button', 'n_clicks'),
+    State('date-column-dropdown', 'value'),
+    State('value-column-dropdown', 'value'),
+    State('date-frequency-dropdown', 'value'),
+    State('periods-input', 'value'),
+    State('country-dropdown', 'value'),
+    State('changepoint-prior-scale', 'value'),
+    State('seasonality-prior-scale', 'value'),
+    State('holidays-prior-scale', 'value'),
+    State('seasonality-mode-dropdown', 'value'),
+    State('changepoint-range', 'value'),
+    State('growth-dropdown', 'value'),
+    State('yearly-seasonality-checklist', 'value'),
+    State('weekly-seasonality-checklist', 'value'),
+    State('daily-seasonality-checklist', 'value'),
     prevent_initial_call=True
 )
-def update_graphs(n_clicks):
-    # This will be implemented later
-    return create_dummy_line_chart(), create_dummy_bar_chart()
+def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_code,
+                changepoint_prior_scale, seasonality_prior_scale, holidays_prior_scale,
+                seasonality_mode, changepoint_range, growth,
+                yearly_seasonality, weekly_seasonality, daily_seasonality):
+    global df_data
+    
+    if df_data is None or date_col is None or value_col is None:
+        return create_dummy_line_chart(), create_dummy_bar_chart()
+    
+    # Clean the data
+    df_clean = clean_data(df_data, date_col, value_col)
+    
+    # Prepare Prophet parameters
+    prophet_params = {
+        'changepoint_prior_scale': changepoint_prior_scale,
+        'seasonality_prior_scale': seasonality_prior_scale,
+        'holidays_prior_scale': holidays_prior_scale,
+        'seasonality_mode': seasonality_mode,
+        'changepoint_range': changepoint_range,
+        'growth': growth,
+        'yearly_seasonality': bool(yearly_seasonality),
+        'weekly_seasonality': bool(weekly_seasonality),
+        'daily_seasonality': bool(daily_seasonality)
+    }
+    
+    # Create and fit the Prophet model
+    model = create_prophet_model(df_clean, prophet_params, country_code)
+    
+    # Make forecast
+    forecast = make_forecast(model, periods, date_freq)
+    
+    # Generate plots
+    main_fig = plot_prophet_forecast(model, forecast)
+    secondary_fig = plot_prophet_components(model, forecast)
+    
+    return main_fig, secondary_fig
 
 if __name__ == '__main__':
     app.run(debug=True)
