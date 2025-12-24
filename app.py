@@ -413,57 +413,7 @@ app.layout = dbc.Container([
     ]),
     
     # Results Section with Graphs
-    dbc.Row([
-        dbc.Col([
-            dbc.Card([
-                dbc.CardHeader(
-                    html.Div([
-                        html.I(className="fas fa-chart-area", style={'marginRight': '0.75rem', 'color': '#601b4d'}),
-                        html.Span("Forecast Results", style={'fontSize': '1.1rem', 'fontWeight': '500'})
-                    ])
-                ),
-                dbc.CardBody([
-                    dbc.Row([
-                        # Main Graph (width 8)
-                        dbc.Col([
-                            dcc.Loading(
-                                id="loading-main",
-                                type="circle",
-                                color="#601b4d",
-                                children=[
-                                    html.Div([
-                                        dcc.Graph(
-                                            id='main-graph',
-                                            figure={},
-                                            config={'displayModeBar': True, 'displaylogo': False}
-                                        )
-                                    ], className="graph-container")
-                                ]
-                            )
-                        ], width=12, lg=8, className="mb-3 mb-lg-0"),
-                        
-                        # Secondary Graph (width 4)
-                        dbc.Col([
-                            dcc.Loading(
-                                id="loading-secondary",
-                                type="circle",
-                                color="#601b4d",
-                                children=[
-                                    html.Div([
-                                        dcc.Graph(
-                                            id='secondary-graph',
-                                            figure={},
-                                            config={'displayModeBar': True, 'displaylogo': False}
-                                        )
-                                    ], className="graph-container")
-                                ]
-                            )
-                        ], width=12, lg=4)
-                    ])
-                ], style={'padding': '1.5rem'})
-            ])
-        ])
-    ]),
+    html.Div(id='results-section'),
     
     # Footer
     dbc.Row([
@@ -523,8 +473,7 @@ def update_output(contents, filename):
     
 #Callback button that receives all the inputs and outputs the graphs
 @app.callback(
-    Output('main-graph', 'figure'),
-    Output('secondary-graph', 'figure'),
+    Output('results-section', 'children'),
     Input('calculate-button', 'n_clicks'),
     State('date-column-dropdown', 'value'),
     State('value-column-dropdown', 'value'),
@@ -549,7 +498,7 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
     global df_data
     
     if df_data is None or date_col is None or value_col is None:
-        return {}, {}
+        return html.Div()
     
     # Clean the data
     df_clean = clean_data(df_data, date_col, value_col)
@@ -577,7 +526,60 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
     main_fig = plot_prophet_forecast(model, forecast)
     secondary_fig = plot_prophet_components(model, forecast)
     
-    return main_fig, secondary_fig
+    # Return the complete results section with graphs
+    return dbc.Row([
+        dbc.Col([
+            dbc.Card([
+                dbc.CardHeader(
+                    html.Div([
+                        html.I(className="fas fa-chart-area", style={'marginRight': '0.75rem', 'color': '#601b4d'}),
+                        html.Span("Forecast Results", style={'fontSize': '1.1rem', 'fontWeight': '500'})
+                    ])
+                ),
+                dbc.CardBody([
+                    # Main Graph
+                    dbc.Row([
+                        dbc.Col([
+                            dcc.Loading(
+                                id="loading-main",
+                                type="circle",
+                                color="#601b4d",
+                                children=[
+                                    html.Div([
+                                        dcc.Graph(
+                                            id='main-graph',
+                                            figure=main_fig,
+                                            config={'displayModeBar': True, 'displaylogo': False}
+                                        )
+                                    ], className="graph-container")
+                                ]
+                            )
+                        ], width=12)
+                    ], className="mb-4"),
+                    
+                    # Secondary Graph
+                    dbc.Row([
+                        dbc.Col([
+                            dcc.Loading(
+                                id="loading-secondary",
+                                type="circle",
+                                color="#601b4d",
+                                children=[
+                                    html.Div([
+                                        dcc.Graph(
+                                            id='secondary-graph',
+                                            figure=secondary_fig,
+                                            config={'displayModeBar': True, 'displaylogo': False}
+                                        )
+                                    ], className="graph-container")
+                                ]
+                            )
+                        ], width=12)
+                    ])
+                ], style={'padding': '1.5rem'})
+            ])
+        ])
+    ])
 
 if __name__ == '__main__':
     app.run(debug=True)

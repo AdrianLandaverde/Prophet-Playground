@@ -84,8 +84,15 @@ def plot_prophet_forecast(model, forecast):
 	fig.add_shape(type='line', x0=model.history_dates.iloc[-1], y0=0, x1=model.history_dates.iloc[-1], y1=1, line=dict(color='black', width=1, dash='dot'), yref='paper')
 	fig.add_annotation(x=model.history_dates.iloc[-1], y=1, xref='x', yref='paper', text='Last actual', showarrow=True, arrowhead=1)
 
-	# Format figure
-	fig.update_layout(showlegend=True, title='Prophet Forecast')
+	# Format figure with responsive width
+	fig.update_layout(
+		showlegend=True, 
+		title='Prophet Forecast',
+		autosize=True,
+		width=None,
+		height=500,
+		margin=dict(l=50, r=50, t=80, b=50)
+	)
 	fig.data[0].name = 'Actual Data'
 	fig.data[1].name = 'Lower Predicted values'
 	fig.data[2].name = 'Predicted values'
@@ -103,6 +110,12 @@ def plot_prophet_components(model, forecast):
     # Use base plotly to plot the forecast components
     fig= plot_components_plotly(model, forecast)
 
-    fig.update_layout(title='Prophet Forecast Components')
+    fig.update_layout(
+        title='Prophet Forecast Components',
+        autosize=True,
+        width=None,
+        height=800,
+        margin=dict(l=50, r=50, t=80, b=50)
+    )
     
     return fig
