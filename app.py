@@ -338,7 +338,6 @@ app.layout = dbc.Container([
                                         id='growth-dropdown',
                                         options=[
                                             {'label': 'Linear', 'value': 'linear'},
-                                            {'label': 'Logistic', 'value': 'logistic'},
                                             {'label': 'Flat', 'value': 'flat'}
                                         ],
                                         value='linear',
