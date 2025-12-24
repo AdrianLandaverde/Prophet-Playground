@@ -415,10 +415,23 @@ app.layout = dbc.Container([
                 color="primary",
                 size="lg",
                 className="w-100",
-                style={'marginBottom': '2rem'}
+                style={'marginBottom': '1rem'}
             )
         ], width=12, lg=8, xl=6, className="mx-auto")
     ]),
+    
+    # Loading indicator below button
+    dbc.Row([
+        dbc.Col([
+            dcc.Loading(
+                id="loading-indicator",
+                type="default",
+                color="#601b4d",
+                children=[html.Div(id='loading-trigger')],
+                style={'minHeight': '80px'}
+            )
+        ], width=12, className="text-center")
+    ], style={'marginBottom': '2rem'}),
     
     # Results Section with Graphs
     html.Div(id='results-section'),
@@ -483,6 +496,7 @@ def update_output(contents, filename):
     
 #Callback button that receives all the inputs and outputs the graphs
 @app.callback(
+    Output('loading-trigger', 'children'),
     Output('results-section', 'children'),
     Input('calculate-button', 'n_clicks'),
     State('date-column-dropdown', 'value'),
@@ -508,7 +522,7 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
     global df_data
     
     if df_data is None or date_col is None or value_col is None:
-        return html.Div()
+        return html.Div(), html.Div()
     
     # Clean the data
     df_clean = clean_data(df_data, date_col, value_col)
@@ -536,8 +550,8 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
     main_fig = plot_prophet_forecast(model, forecast)
     secondary_fig = plot_prophet_components(model, forecast)
     
-    # Return the complete results section with graphs
-    return dbc.Row([
+    # Return empty loading trigger and the complete results section with graphs
+    results = dbc.Row([
         dbc.Col([
             dbc.Card([
                 dbc.CardHeader(
@@ -550,46 +564,34 @@ def update_graphs(n_clicks, date_col, value_col, date_freq, periods, country_cod
                     # Main Graph
                     dbc.Row([
                         dbc.Col([
-                            dcc.Loading(
-                                id="loading-main",
-                                type="circle",
-                                color="#601b4d",
-                                children=[
-                                    html.Div([
-                                        dcc.Graph(
-                                            id='main-graph',
-                                            figure=main_fig,
-                                            config={'displayModeBar': True, 'displaylogo': False}
-                                        )
-                                    ], className="graph-container")
-                                ]
-                            )
+                            html.Div([
+                                dcc.Graph(
+                                    id='main-graph',
+                                    figure=main_fig,
+                                    config={'displayModeBar': True, 'displaylogo': False}
+                                )
+                            ], className="graph-container")
                         ], width=12)
                     ], className="mb-4"),
                     
                     # Secondary Graph
                     dbc.Row([
                         dbc.Col([
-                            dcc.Loading(
-                                id="loading-secondary",
-                                type="circle",
-                                color="#601b4d",
-                                children=[
-                                    html.Div([
-                                        dcc.Graph(
-                                            id='secondary-graph',
-                                            figure=secondary_fig,
-                                            config={'displayModeBar': True, 'displaylogo': False}
-                                        )
-                                    ], className="graph-container")
-                                ]
-                            )
+                            html.Div([
+                                dcc.Graph(
+                                    id='secondary-graph',
+                                    figure=secondary_fig,
+                                    config={'displayModeBar': True, 'displaylogo': False}
+                                )
+                            ], className="graph-container")
                         ], width=12)
                     ])
                 ], style={'padding': '1.5rem'})
             ])
         ])
     ])
+    
+    return html.Div(), results
 
 if __name__ == '__main__':
     app.run(debug=True)
