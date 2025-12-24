@@ -428,6 +428,8 @@ app.layout = dbc.Container([
         dbc.Col([
             html.Hr(style={'marginTop': '3rem', 'marginBottom': '1.5rem', 'opacity': '0.3'}),
             html.P("Prophet Forecast Dashboard v1.0 | Built with Dash & Prophet", 
+                   className="text-center footer-text mb-4"),
+            html.P("Made with ❤️ by Adrian Landaverde",
                    className="text-center footer-text mb-4")
         ])
     ])
