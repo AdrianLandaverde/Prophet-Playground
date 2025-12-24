@@ -300,7 +300,7 @@ app.layout = dbc.Container([
                                     dbc.Input(
                                         id='holidays-prior-scale',
                                         type='number',
-                                        value=10.0,
+                                        value=0.1,
                                         min=0,
                                         step=0.1,
                                         style={'marginBottom': '1.25rem'}
