@@ -257,7 +257,16 @@ app.layout = dbc.Container([
                                     dbc.Label("Country (Optional)", className="form-label"),
                                     dcc.Dropdown(
                                         id='country-dropdown',
-                                        options=[],
+                                        options=[
+                                            #Argentina, Brazil, Chile, Ecuador, Guatemala, Mexico, Peru
+                                            {'label':'Argentina', 'value':'AR',
+                                            'label':'Brazil', 'value':'BR'},
+                                            {'label':'Chile', 'value':'CL'},
+                                            {'label':'Ecuador', 'value':'EC'},
+                                            {'label':'Guatemala', 'value':'GT'},
+                                            {'label':'Mexico', 'value':'MX'},
+                                            {'label':'Peru', 'value':'PE'}
+                                        ],
                                         placeholder="Select country for holidays",
                                         style={'marginBottom': '1rem'}
                                     )
